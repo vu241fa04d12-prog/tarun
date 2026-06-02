@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        button{
+            padding:10px;
+            background-color: blueviolet;
+            color:white;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to payment gateway tut</h1>
+    <button onclick="payment()">Make payment</button>
+    <script>
+        async function payment() {
+    try {
+        const response = await fetch('/create-order');
+        const order = await response.json();
+
+        // Debugging: This will show you exactly what the server sent back
+        console.log(order);
+
+        const options = {
+            "key": "rzp_test_SuFT7c4tlAXIXQ", 
+            "amount": order.amount, 
+            "currency": "INR",
+            "name": "Test Transaction",
+            "order_id": order.id, // Fixed path
+            "handler": function (response) {
+                alert("Payment ID: " + response.razorpay_payment_id);
+            },
+            "theme": { "color": "#3399cc" }
+        };
+
+        const rzp = new Razorpay(options);
+        
+        // Handle failure to open (e.g., if order_id is missing)
+        rzp.on('payment.failed', function (response){
+                console.error("Payment failed", response.error);
+        });
+
+        rzp.open();
+    } catch (err) {
+        console.error("Initialization error:", err);
+    }
+}
+    </script>
+</body>
+</html>
